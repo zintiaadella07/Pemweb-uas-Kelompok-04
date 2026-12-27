@@ -4,73 +4,58 @@
 <main class="container">
   <h1>Daftar Menu</h1>
 
-  <div id="flash-data" data-pesan="<%= pesan || '' %>" hidden></div>
+  <div id="flash-data"
+       data-pesan="<%= pesan || '' %>" hidden></div>
 
   <form id="form-filter" action="/menu" method="GET">
-    <input type="text" id="cari-menu" name="q" placeholder="Cari nama menu" value="<%= filter.q %>">
+    <input
+      type="text"
+      id="cari-menu"
+      name="q"
+      placeholder="Cari nama menu"
+      value="<%= filter.q %>"
+    >
 
     <select id="filter-kategori" name="kategori">
       <option value="">Semua Kategori</option>
+
       <% kategoriList.forEach(function (kategori) { %>
-        <option value="<%= kategori %>" <%= filter.kategori === kategori ? 'selected' : '' %>><%= kategori %></option>
+        <option value="<%= kategori %>"
+          <%= filter.kategori === kategori ? 'selected' : '' %>>
+          <%= kategori %>
+        </option>
       <% }) %>
     </select>
 
     <button type="submit">Cari</button>
-    <a href="/menu">Reset</a>
+    <button type="button" id="reset-filter">Reset</button>
   </form>
 
-  <p><a href="/menu/tambah">+ Tambah Menu Baru</a></p>
+  <p>
+    <a href="/menu/tambah">+ Tambah Menu Baru</a>
+  </p>
 
-  <% if (menus.length === 0) { %>
-    <p>Belum ada menu. Klik Tambah Menu Baru untuk menambahkan menu.</p>
-  <% } else { %>
-    <p id="jumlah-tampil"></p>
-    <table>
-      <thead>
-        <tr>
-          <th>No</th><th>Gambar</th><th>Nama Menu</th><th>Kategori</th>
-          <th>Harga</th><th>Stok</th><th>Deskripsi</th><th>Aksi</th>
-        </tr>
-      </thead>
+  <p id="jumlah-tampil"></p>
+  <p id="pesan-menu" role="status"></p>
 
-      <tbody id="tbody-menu">
-        <% menus.forEach(function (m, i) { %>
-          <tr
-            data-nama="<%= m.nama_menu %>"
-            data-kategori="<%= m.kategori %>"
-            data-harga="<%= m.harga %>"
-            data-stok="<%= m.stok %>"
-            data-deskripsi="<%= m.deskripsi || '' %>"
-            data-gambar="<%= m.gambar ? '/uploads/menu/' + m.gambar : '' %>"
-          >
-            <td class="col-no"><%= i + 1 %></td>
-            <td>
-              <% if (m.gambar) { %>
-                <img src="/uploads/menu/<%= m.gambar %>" width="80" alt="Gambar menu">
-                <button type="button" data-action="pratinjau">Pratinjau</button>
-              <% } else { %>
-                -
-              <% } %>
-            </td>
-            <td><%= m.nama_menu %></td>
-            <td><%= m.kategori %></td>
-            <td><%= rupiah(m.harga) %></td>
-            <td><%= m.stok %></td>
-            <td><%= m.deskripsi || '-' %></td>
-            <td>
-              <button type="button" data-action="detail">Detail</button>
-              <a href="/menu/edit/<%= m.id %>">Edit</a>
-              <form action="/menu/hapus/<%= m.id %>" method="POST" style="display:inline">
-                <button type="button" data-action="hapus">Hapus</button>
-              </form>
-            </td>
-          </tr>
-        <% }) %>
-      </tbody>
-    </table>
-    <p id="baris-kosong" class="hidden">Menu tidak ditemukan.</p>
-  <% } %>
+  <table id="tabel-menu">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Gambar</th>
+        <th>Nama Menu</th>
+        <th>Kategori</th>
+        <th>Harga</th>
+        <th>Stok</th>
+        <th>Deskripsi</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+
+    <tbody id="tbody-menu"></tbody>
+  </table>
+
+  <p id="baris-kosong" hidden>Menu tidak ditemukan.</p>
 </main>
 
 <%- include('../partials/ui-modal') %>

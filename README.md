@@ -54,3 +54,48 @@ Berkas bersama: `public/css/ui-kit.css` (gaya modal, toast, validasi) dan `views
 - Semua perubahan masuk ke `development` lewat Pull Request, tidak langsung ke `main`.
 - Pesan commit memakai Conventional Commits, contoh: `feat(menu): add custom delete modal`.
 - Jangan commit `.env` dan `node_modules/`.
+
+---
+
+# Milestone 2: REST API & Fetch API
+
+## Kontrak API Pelanggan (Zintia Adella, 42530036)
+
+| Method | Endpoint | Fungsi | Status |
+|---|---|---|---|
+| GET | `/api/pelanggan?q=` | Daftar dan pencarian | 200, 500 |
+| GET | `/api/pelanggan/:id` | Detail | 200, 404, 500 |
+| POST | `/api/pelanggan` | Tambah | 201, 400, 500 |
+| PUT | `/api/pelanggan/:id` | Ubah | 200, 400, 404, 500 |
+| DELETE | `/api/pelanggan/:id` | Hapus | 200, 404, 409, 500 |
+
+Status 409: pelanggan masih memiliki pemesanan.
+
+Contoh body POST dan PUT:
+
+```json
+{"nama":"Ni Made Ayu","no_hp":"081234567801","email":"ayu@example.com","alamat":"Denpasar"}
+```
+
+Contoh respons sukses (GET `/api/pelanggan/1`):
+
+```json
+{"sukses":true,"pesan":"Data berhasil dimuat","data":{"id_pelanggan":1,"nama_pelanggan":"Ni Made Ayu","no_telepon":"081234567801","email":"ayu@example.com","alamat":"Jl. Sunset Road No. 12, Denpasar"}}
+```
+
+Contoh respons galat:
+
+```json
+{"sukses":false,"pesan":"Pelanggan tidak ditemukan."}
+```
+
+## Public REST API Eksternal
+
+- **Nama:** Open-Meteo (gratis, tanpa API key)
+- **URL:** `https://api.open-meteo.com/v1/forecast`
+- **Alasan:** membantu merencanakan pengantaran katering di Denpasar saat hujan.
+- **Cara kerja:** dipanggil langsung dari client (`public/js/cuaca.js`), dengan status loading, pesan galat, dan tombol coba lagi.
+
+## Pengujian API
+
+Jalankan `npm run dev`, lalu uji dengan Thunder Client atau Postman, contoh: `GET http://localhost:3000/api/pelanggan`

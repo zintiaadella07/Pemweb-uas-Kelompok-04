@@ -8,3 +8,5 @@
 #status-daftar { padding: 0 24px; }
 #status-daftar.error { color: #dc2626; }
 #status-daftar.loading::before { content: "⏳ "; }
+.wilayah-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+.wilayah-box select { width: 100%; padding: 8px; margin-bottom: 8px; font: inherit; }

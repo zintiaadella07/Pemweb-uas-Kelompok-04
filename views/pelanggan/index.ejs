@@ -51,6 +51,12 @@
     </form>
   </section>
 
+  <section class="pelanggan-table-card panel-form">
+  <h2>Cuaca pengantaran (Denpasar)</h2>
+  <p id="cuaca-status" role="status"></p>
+  <button type="button" id="cuaca-retry" class="btn-edit hidden">Coba lagi</button>
+  <ul id="cuaca-daftar"></ul>
+</section>
   <section class="pelanggan-table-card">
     <div class="table-heading"><h2>Data Pelanggan</h2></div>
     <form id="form-cari" class="pelanggan-search" role="search" autocomplete="off">
@@ -72,5 +78,5 @@
 
 <%- include('../partials/ui-modal') %>
 <script src="/js/modul-pelanggan.js" defer></script>
-
+<script src="/js/cuaca.js" defer></script>
 <%- include('../partials/footer') %>

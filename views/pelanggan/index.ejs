@@ -1,136 +1,73 @@
 <%- include('../partials/header') %>
 <%- include('../partials/navbar') %>
+<link rel="stylesheet" href="/css/pelanggan.css">
 
 <main class="container pelanggan-page">
-
   <div class="pelanggan-heading">
     <div>
       <h1>Daftar Pelanggan</h1>
       <p>Kelola data pelanggan katering dengan mudah.</p>
     </div>
-
-    <a href="/pelanggan/tambah" class="btn-tambah-pelanggan">
-      + Tambah Pelanggan
-    </a>
+    <button type="button" id="btn-tambah" class="btn-tambah-pelanggan">+ Tambah Pelanggan</button>
   </div>
 
-  <% if (pesan) { %>
-    <div id="flash-data" class="hidden" data-pesan="<%= pesan %>"></div>
-  <% } %>
-
-  <div class="pelanggan-summary">
-    <div class="summary-icon">👥</div>
-    <div>
-      <span>Total Pelanggan</span>
-      <h2><%= pelangganList.length %></h2>
-    </div>
-  </div>
-
-  <section class="pelanggan-table-card">
-    <div class="table-heading">
-      <div>
-        <h2>Data Pelanggan</h2>
-        <p>Daftar seluruh pelanggan yang terdaftar.</p>
+  <section id="panel-form" class="pelanggan-table-card panel-form hidden">
+    <h2 id="judul-form">Tambah Pelanggan</h2>
+    <form id="form-pelanggan" novalidate>
+      <div class="form-group">
+        <label for="nama">Nama Pelanggan</label>
+        <input type="text" id="nama" name="nama" maxlength="100" data-label="Nama pelanggan">
+        <span class="error-msg"></span>
       </div>
-    </div>
-
-    <% if (pelangganList.length === 0) { %>
-      <div class="pelanggan-empty">
-        <h3>Belum Ada Data Pelanggan</h3>
-        <p>Silakan tambahkan data pelanggan terlebih dahulu.</p>
-        <a href="/pelanggan/tambah" class="btn-tambah-pelanggan">
-          + Tambah Pelanggan
-        </a>
+      <div class="form-group">
+        <label for="no_hp">Nomor HP</label>
+        <input type="text" id="no_hp" name="no_hp" maxlength="20" inputmode="tel" data-label="Nomor HP">
+        <span class="error-msg"></span>
       </div>
-    <% } else { %>
-
-      <form id="form-cari" class="pelanggan-search" role="search" autocomplete="off">
-        <label for="cari-pelanggan">Cari pelanggan</label>
-        <input
-          type="search"
-          id="cari-pelanggan"
-          placeholder="Ketik nama, nomor HP, email, atau alamat..."
-        >
-      </form>
-
-      <div class="pelanggan-table-wrap">
-        <table class="pelanggan-table">
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Nama Pelanggan</th>
-              <th>Nomor HP</th>
-              <th>Email</th>
-              <th>Alamat</th>
-              <th class="aksi-column">Aksi</th>
-            </tr>
-          </thead>
-
-          <tbody id="tbody-pelanggan">
-            <% pelangganList.forEach((p, i) => { %>
-              <tr
-                data-nama="<%= p.nama_pelanggan %>"
-                data-hp="<%= p.no_telepon %>"
-                data-email="<%= p.email || '' %>"
-                data-alamat="<%= p.alamat || '' %>"
-              >
-                <td class="nomor-column col-no"><%= i + 1 %></td>
-
-                <td>
-                  <span class="nama-pelanggan">
-                    <%= p.nama_pelanggan %>
-                  </span>
-                </td>
-
-                <td><%= p.no_telepon %></td>
-
-                <td><%= p.email || '-' %></td>
-
-                <td class="alamat-column">
-                  <%= p.alamat || '-' %>
-                </td>
-
-                <td class="aksi-column">
-                  <div class="aksi-buttons">
-                    <a
-                      href="/pelanggan/<%= p.id_pelanggan %>/edit"
-                      class="btn-edit"
-                    >
-                      Edit
-                    </a>
-
-                    <button type="button" class="btn-edit" data-action="detail">
-                      Detail
-                    </button>
-
-                    <form
-                      action="/pelanggan/<%= p.id_pelanggan %>/hapus"
-                      method="POST"
-                    >
-                      <button type="submit" class="btn-hapus" data-action="hapus">
-                        Hapus
-                      </button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            <% }) %>
-            <tr id="baris-kosong" class="hidden">
-              <td colspan="6">Tidak ada pelanggan yang cocok dengan pencarian.</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="form-group">
+        <label for="email">Email (opsional)</label>
+        <input type="email" id="email" name="email" maxlength="100">
+        <span class="error-msg"></span>
       </div>
-
-      <div class="table-footer">
-        <span id="jumlah-tampil">
-          Menampilkan <%= pelangganList.length %> dari <%= pelangganList.length %> data pelanggan
-        </span>
+      <div class="form-group">
+        <label for="alamat">Alamat (opsional)</label>
+        <span class="hint" id="hitung-alamat">0/500</span>
+        <textarea id="alamat" name="alamat" rows="4"></textarea>
+        <span class="error-msg"></span>
       </div>
-
-    <% } %>
+      <div class="form-group">
+        <strong>Pratinjau kartu pelanggan</strong>
+        <dl class="detail-list">
+          <dt>Nama</dt><dd id="pv-nama">-</dd>
+          <dt>Nomor HP</dt><dd id="pv-hp">-</dd>
+          <dt>Email</dt><dd id="pv-email">-</dd>
+          <dt>Alamat</dt><dd id="pv-alamat">-</dd>
+        </dl>
+      </div>
+      <div class="form-actions">
+        <button type="submit" id="btn-simpan" class="btn-submit">Simpan</button>
+        <button type="button" id="btn-batal-form" class="btn-back">Batal</button>
+      </div>
+    </form>
   </section>
 
+  <section class="pelanggan-table-card">
+    <div class="table-heading"><h2>Data Pelanggan</h2></div>
+    <form id="form-cari" class="pelanggan-search" role="search" autocomplete="off">
+      <label for="cari-pelanggan">Cari pelanggan</label>
+      <input type="search" id="cari-pelanggan" placeholder="Nama, nomor HP, email, atau alamat">
+    </form>
+    <p id="status-daftar" role="status" aria-live="polite"></p>
+    <button type="button" id="btn-retry" class="btn-edit hidden">Coba lagi</button>
+    <div class="pelanggan-table-wrap">
+      <table class="pelanggan-table">
+        <thead>
+          <tr><th>No</th><th>Nama Pelanggan</th><th>Nomor HP</th><th>Email</th><th>Alamat</th><th class="aksi-column">Aksi</th></tr>
+        </thead>
+        <tbody id="tbody-pelanggan"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
 <%- include('../partials/ui-modal') %>

@@ -9,9 +9,11 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.urlencoded({ extended: true }));
+app.use(express.json()); // BARU
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use('/api/paket', require('./routes/apiPaketRoutes')); // BARU
 app.use('/', require('./routes/indexRoutes'));
 app.use('/menu', require('./routes/menuRoutes'));
 app.use('/paket', require('./routes/paketRoutes'));

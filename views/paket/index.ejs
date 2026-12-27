@@ -1,59 +1,44 @@
 <%- include('../partials/header') %>
 <%- include('../partials/navbar') %>
 
+<style>
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid #ccc; border-top-color:#333; border-radius:50%; animation:putar .8s linear infinite; }
+  @keyframes putar { to { transform:rotate(360deg); } }
+</style>
+
 <main class="container">
   <h1>Daftar Paket Katering</h1>
+  <p id="notif" class="pesan" hidden></p>
+  <p><button type="button" id="btn-tambah">+ Tambah Paket</button></p>
 
-  <% if (pesan) { %>
-  <p class="pesan <%= pesan.includes('tidak bisa') ? 'pesan-error' : 'pesan-sukses' %>">
-    <%= pesan %>
-  </p>
-<% } %>
+  <form id="form-paket" novalidate hidden>
+    <h2 id="judul-form">Tambah Paket</h2>
+    <label>Nama Paket <input type="text" name="nama_paket"></label>
+    <label>Deskripsi <textarea name="deskripsi"></textarea></label>
+    <label>Harga <input type="number" name="harga" min="1"></label>
+    <label>Kapasitas (orang) <input type="number" name="kapasitas" min="1"></label>
+    <label>Ketersediaan
+      <select name="tersedia"><option value="1">Tersedia</option><option value="0">Tidak tersedia</option></select>
+    </label>
+    <label>Gambar (opsional) <input type="file" name="gambar" accept=".jpg,.jpeg,.png"></label>
+    <button type="submit" id="btn-simpan">Simpan</button>
+    <button type="button" id="btn-tutup">Batal</button>
+  </form>
 
-  <p><a href="/paket/tambah">+ Tambah Paket</a></p>
-
-  <% if (pakets.length === 0) { %>
-    <p>Belum ada paket katering.</p>
-  <% } else { %>
-    <table>
-      <thead>
-        <tr>
-          <th>No</th>
-          <th>Gambar</th>
-          <th>Nama Paket</th>
-          <th>Harga</th>
-          <th>Kapasitas</th>
-          <th>Ketersediaan</th>
-          <th>Deskripsi</th>
-          <th>Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% pakets.forEach((p, i) => { %>
-          <tr>
-            <td><%= i + 1 %></td>
-            <td>
-              <% if (p.gambar) { %>
-                <img src="/uploads/paket/<%= p.gambar %>" width="80" alt="Gambar paket">
-              <% } else { %>
-                -
-              <% } %>
-            </td>
-            <td><%= p.nama_paket %></td>
-            <td><%= rupiah(p.harga) %></td>
-            <td><%= p.kapasitas %> orang</td>
-            <td><%= p.tersedia ? 'Tersedia' : 'Tidak tersedia' %></td>
-            <td><%= p.deskripsi || '-' %></td>
-            <td>
-              <a href="/paket/edit/<%= p.id %>">Edit</a>
-
-              <form action="/paket/hapus/<%= p.id %>" method="POST" style="display:inline">
-                <button type="button" data-action="hapus">Hapus</button>
-              </form>
-            </td>
-          </tr>
-        <% }) %>
-      </tbody>
-    </table>
-  <% } %>
+  <input type="search" id="cari" placeholder="Cari nama paket">
+  <p id="status"></p>
+  <button type="button" id="btn-ulang" hidden>Coba Lagi</button>
+  <table>
+    <thead><tr><th>No</th><th>Gambar</th><th>Nama Paket</th><th>Harga</th><th>Kapasitas</th><th>Ketersediaan</th><th>Deskripsi</th><th>Aksi</th></tr></thead>
+    <tbody></tbody>
+  </table>
 </main>
+
+<dialog id="dialog-hapus">
+  <p id="hapus-pesan"></p>
+  <button type="button" id="hapus-batal">Batal</button>
+  <button type="button" id="hapus-ya">Ya, hapus</button>
+</dialog>
+<script src="/js/modul-paket.js" defer></script>
+
+<%- include('../partials/footer') %>

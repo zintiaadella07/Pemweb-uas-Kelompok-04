@@ -18,13 +18,21 @@ app.use('/menu', require('./routes/menuRoutes'));
 app.use('/api/menu', require('./routes/menuApiRoutes'));
 app.use('/paket', require('./routes/paketRoutes'));
 app.use('/pelanggan', require('./routes/pelangganRoutes'));
+app.use('/api/pelanggan', require('./routes/api/pelangganApi'));
 app.use('/', require('./routes/pemesananRoutes'));
 
 app.use((req, res) => {
-  if (req.path.startsWith('/api/')) {
+  if (req.path.startsWith('/api/menu')) {
     return res.status(404).json({
       success: false,
       message: 'Endpoint tidak ditemukan.'
+    });
+  }
+
+  if (req.originalUrl.startsWith('/api/')) {
+    return res.status(404).json({
+      sukses: false,
+      pesan: 'Endpoint tidak ditemukan.'
     });
   }
 
@@ -37,10 +45,26 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error(err);
 
-  if (req.path.startsWith('/api/')) {
-    return res.status(500).json({
+  if (req.path.startsWith('/api/menu')) {
+    const status = err.type === 'entity.parse.failed' ? 400 : 500;
+
+    return res.status(status).json({
       success: false,
-      message: 'Terjadi kesalahan pada server.'
+      message: status === 400
+        ? 'Format JSON tidak valid.'
+        : 'Terjadi kesalahan pada server.'
+    });
+  }
+
+  if (req.originalUrl.startsWith('/api/')) {
+    const status = err.type === 'entity.parse.failed' ? 400 : 500;
+    const pesan = status === 400
+      ? 'Format JSON tidak valid.'
+      : 'Terjadi kesalahan pada server.';
+
+    return res.status(status).json({
+      sukses: false,
+      pesan
     });
   }
 

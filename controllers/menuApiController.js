@@ -62,6 +62,7 @@ async function getAll(req, res, next) {
     return res.status(200).json({
       sukses: true,
       pesan: 'Data menu berhasil ditampilkan.',
+      total: menus.length,
       data: menus
     });
   } catch (err) {

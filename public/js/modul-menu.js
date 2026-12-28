@@ -170,7 +170,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     } catch (error) {
       if (permintaan !== nomorPermintaan) return;
-      pesan.textContent = error.message;
+      pesan.textContent = error.message + ' ';
+
+      const tombolCobaLagi = document.createElement('button');
+      tombolCobaLagi.type = 'button';
+      tombolCobaLagi.textContent = 'Coba lagi';
+      tombolCobaLagi.addEventListener('click', () => muatMenu());
+      pesan.appendChild(tombolCobaLagi);
+
       toast(error.message, 'error');
     }
   }

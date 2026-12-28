@@ -51,6 +51,7 @@ router.get('/:id', aman(async (req, res) => {
 }));
 
 router.post('/', uploadGambarPaket, aman(async (req, res) => {
+  if (req.uploadError) return kirim(res, 400, req.uploadError);
   const { data, galat } = validasi(req.body);
   if (galat) return kirim(res, 400, galat);
   const [hasil] = await db.query(
@@ -61,6 +62,7 @@ router.post('/', uploadGambarPaket, aman(async (req, res) => {
 }));
 
 router.put('/:id', uploadGambarPaket, aman(async (req, res) => {
+  if (req.uploadError) return kirim(res, 400, req.uploadError);
   const lama = await cari(req.params.id);
   if (!lama) return kirim(res, 404, 'Paket tidak ditemukan.');
   const { data, galat } = validasi(req.body);

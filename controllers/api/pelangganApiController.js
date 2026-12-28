@@ -1,9 +1,10 @@
 const model = require('../../models/pelangganModel');
 
-const balas = (res, status, pesan, data) =>
+const balas = (res, status, pesan, data, extra = {}) =>
   res.status(status).json({
     sukses: status < 400,
     pesan,
+    ...extra,
     ...(Array.isArray(data) && { total: data.length }),
     ...(data !== undefined && { data })
   });
@@ -47,7 +48,7 @@ exports.store = async (req, res, next) => {
     const { data, galat } = validasi(req.body);
     if (galat) return balas(res, 400, `Validasi gagal: ${galat}`);
     const id = await model.create(data);
-    balas(res, 201, 'Pelanggan berhasil ditambahkan', await model.getById(id));
+    balas(res, 201, 'Pelanggan berhasil ditambahkan', await model.getById(id), { insertId: id });
   } catch (err) { next(err); }
 };
 

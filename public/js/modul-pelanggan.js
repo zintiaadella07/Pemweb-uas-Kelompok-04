@@ -94,6 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const setStatusDaftar = (jenis, pesan = '') => {
     statusDaftar.className = jenis;
     statusDaftar.textContent = pesan;
+    if (jenis === 'loading') statusDaftar.prepend(buatEl('span', undefined, 'spinner'));
     btnRetry.classList.toggle('hidden', jenis !== 'error');
   };
 

@@ -90,6 +90,12 @@ Contoh respons sukses (GET `/api/pelanggan/1`):
 {"sukses":true,"pesan":"Data berhasil dimuat","data":{"id_pelanggan":1,"nama_pelanggan":"Ni Made Ayu","no_telepon":"081234567801","email":"ayu@example.com","alamat":"Jl. Sunset Road No. 12, Denpasar"}}
 ```
 
+Contoh respons sukses (POST, status 201):
+
+```json
+{"sukses":true,"pesan":"Pelanggan berhasil ditambahkan","insertId":6,"data":{"id_pelanggan":6,"nama_pelanggan":"Ni Made Ayu","no_telepon":"081234567801","email":"ayu@example.com","alamat":"Denpasar"}}
+```
+
 Contoh respons galat:
 
 ```json

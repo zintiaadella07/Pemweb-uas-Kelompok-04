@@ -1,3 +1,4 @@
+
 document.addEventListener('DOMContentLoaded', () => {
   const formFilter = document.getElementById('form-filter');
   const cariMenu = document.getElementById('cari-menu');
@@ -21,8 +22,11 @@ document.addEventListener('DOMContentLoaded', () => {
   let daftarMenu = [];
   let nomorPermintaan = 0;
   let idHapus = null;
+  let timerPencarian = null;
 
   function toast(teks, jenis = 'info') {
+    if (!toastContainer) return;
+
     const elemen = document.createElement('div');
     elemen.className = `toast ${jenis}`;
     elemen.textContent = teks;
@@ -94,9 +98,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function tampilkanMenu(menus) {
-    tbody.replaceChildren();
-    daftarMenu = menus;
+    const fragment = document.createDocumentFragment();
 
+    daftarMenu = menus;
     jumlah.textContent = `Jumlah menu: ${menus.length}`;
     kosong.hidden = menus.length > 0;
 
@@ -137,8 +141,21 @@ document.addEventListener('DOMContentLoaded', () => {
       aksi.appendChild(document.createTextNode(' '));
       aksi.appendChild(buatTombol('Hapus', 'hapus', menu.id));
 
-      tbody.appendChild(baris);
+      fragment.appendChild(baris);
     });
+
+    tbody.replaceChildren(fragment);
+  }
+
+  function tampilkanLoading() {
+    const spinner = document.createElement('span');
+    spinner.className = 'spinner';
+    spinner.setAttribute('aria-hidden', 'true');
+
+    pesan.replaceChildren(
+      spinner,
+      document.createTextNode(' Memuat data menu...')
+    );
   }
 
   async function muatMenu() {
@@ -153,11 +170,18 @@ document.addEventListener('DOMContentLoaded', () => {
       params.set('kategori', filterKategori.value);
     }
 
-    pesan.textContent = 'Memuat data menu...';
+    tampilkanLoading();
 
     try {
       const response = await fetch(`/api/menu?${params.toString()}`);
-      const hasil = await response.json();
+
+      let hasil;
+
+      try {
+        hasil = await response.json();
+      } catch {
+        throw new Error('Server memberikan respons yang tidak valid.');
+      }
 
       if (!response.ok || !hasil.sukses) {
         throw new Error(hasil.pesan || 'Gagal mengambil data menu.');
@@ -170,26 +194,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
     } catch (error) {
       if (permintaan !== nomorPermintaan) return;
-      pesan.textContent = error.message + ' ';
+
+      const pesanError = error instanceof TypeError
+        ? 'Tidak dapat terhubung ke server. Periksa koneksi internet dan coba lagi.'
+        : error.message;
+
+      pesan.textContent = pesanError + ' ';
 
       const tombolCobaLagi = document.createElement('button');
       tombolCobaLagi.type = 'button';
       tombolCobaLagi.textContent = 'Coba lagi';
-      tombolCobaLagi.addEventListener('click', () => muatMenu());
+      tombolCobaLagi.addEventListener('click', muatMenu);
       pesan.appendChild(tombolCobaLagi);
 
-      toast(error.message, 'error');
+      toast(pesanError, 'error');
     }
   }
 
   formFilter.addEventListener('submit', (event) => {
     event.preventDefault();
+    clearTimeout(timerPencarian);
     muatMenu();
   });
 
-  filterKategori.addEventListener('change', muatMenu);
+  cariMenu.addEventListener('input', () => {
+    clearTimeout(timerPencarian);
+    timerPencarian = setTimeout(muatMenu, 350);
+  });
+
+  filterKategori.addEventListener('change', () => {
+    clearTimeout(timerPencarian);
+    muatMenu();
+  });
 
   resetFilter.addEventListener('click', () => {
+    clearTimeout(timerPencarian);
     cariMenu.value = '';
     filterKategori.value = '';
     muatMenu();
@@ -248,7 +287,12 @@ document.addEventListener('DOMContentLoaded', () => {
         bukaModal(detail);
 
       } catch (error) {
-        toast(error.message, 'error');
+        toast(
+          error instanceof TypeError
+            ? 'Tidak dapat terhubung ke server.'
+            : error.message,
+          'error'
+        );
       }
     }
 
@@ -286,7 +330,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     } catch (error) {
       batalHapus();
-      toast(error.message, 'error');
+
+      toast(
+        error instanceof TypeError
+          ? 'Tidak dapat terhubung ke server.'
+          : error.message,
+        'error'
+      );
 
     } finally {
       modalYa.disabled = false;

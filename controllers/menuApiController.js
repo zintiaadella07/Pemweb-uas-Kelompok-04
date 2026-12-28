@@ -1,4 +1,3 @@
-
 const menuModel = require('../models/menuModel');
 const { hapusGambar } = require('../middleware/upload');
 
@@ -58,12 +57,12 @@ async function getAll(req, res, next) {
       : '';
 
     const q = String(req.query.q || '').trim();
-
     const menus = await menuModel.getAll({ kategori, q });
 
     return res.status(200).json({
       sukses: true,
       pesan: 'Data menu berhasil ditampilkan.',
+      total: menus.length,
       data: menus
     });
   } catch (err) {
@@ -108,11 +107,14 @@ async function create(req, res, next) {
 
     data.gambar = req.file ? req.file.filename : null;
 
-    await menuModel.create(data);
+    const id = await menuModel.create(data);
+    const menuTerbaru = await menuModel.getById(id);
 
     return res.status(201).json({
       sukses: true,
-      pesan: 'Menu berhasil ditambahkan.'
+      pesan: 'Menu berhasil ditambahkan.',
+      insertId: id,
+      data: menuTerbaru
     });
   } catch (err) {
     if (req.file) hapusGambar(req.file.filename);
@@ -153,9 +155,12 @@ async function update(req, res, next) {
       hapusGambar(lama.gambar);
     }
 
+    const menuTerbaru = await menuModel.getById(req.params.id);
+
     return res.status(200).json({
       sukses: true,
-      pesan: 'Menu berhasil diperbarui.'
+      pesan: 'Menu berhasil diperbarui.',
+      data: menuTerbaru
     });
   } catch (err) {
     if (req.file) hapusGambar(req.file.filename);

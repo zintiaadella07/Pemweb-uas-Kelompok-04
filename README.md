@@ -1,38 +1,43 @@
-# Aplikasi Pemesanan Paket Katering
+## Anggota
+| Nama | NIM |
+|---|---|
+| Refi Wula Dari | 42530021 |
+| Maria Stefania Missa | 42530037 |
+| Adelia Surya Putri | 42530038 |
+| Zintia Adella | 42530036 |
 
-UTS Pemrograman Web - Express, EJS (SSR), MySQL, arsitektur MVC.
+## Pembagian Modul Frontend
+| Anggota | Modul | Berkas JS | Fitur |
+|---|---|---|---|
+| Maria Stefania Missa | Menu | public/js/modul-menu.js | Modal, event delegation, validasi regex, live search, live preview |
+| Refi Wula Dari | Pemesanan | public/js/modul-pemesanan.js | Modal, event delegation, validasi regex, live search, estimasi total |
+| Adelia Surya Putri | Paket | public/js/modul-paket.js | [isi setelah jadi] |
+| Zintia Adella | Pelanggan | public/js/modul-pelanggan.js | [isi setelah jadi] |
 
-## Cara menjalankan
+## Kontrak API Paket (Adelia Surya Putri, 42530038)
 
-1. Impor database: `mysql -u root -p < database.sql`
-2. Salin `.env.example` menjadi `.env`, lalu isi `DB_USER` dan `DB_PASSWORD`.
-3. Pasang dependensi: `npm install`
-4. Jalankan: `npm run dev` (atau `npm start`), lalu buka http://localhost:3000
+| Method | Endpoint | Fungsi | Status |
+|---|---|---|---|
+| GET | `/api/paket?q=` | Daftar dan pencarian | 200, 500 |
+| GET | `/api/paket/:id` | Detail | 200, 404, 500 |
+| POST | `/api/paket` | Tambah | 201, 400, 500 |
+| PUT | `/api/paket/:id` | Ubah | 200, 400, 404, 500 |
+| DELETE | `/api/paket/:id` | Hapus | 200, 404, 409, 500 |
 
-## Struktur proyek
+Contoh body POST dan PUT:
 
-- `config/` koneksi MySQL (connection pool)
-- `controllers/` logika tiap modul
-- `models/` query SQL (prepared statement)
-- `routes/` pemetaan URL
-- `views/` tampilan EJS (`partials/` untuk header, navbar, footer)
-- `public/` CSS dan gambar
-- `docs/` ERD
-- `database.sql` skema tabel dan data sampel
+```json
+{"nama_paket":"Paket Tes","deskripsi":"Contoh","harga":"100000","kapasitas":"10","tersedia":"1"}
+```
 
-## Pembagian modul
+Contoh respons sukses:
 
-| Anggota | Modul | Tugas tambahan |
-|---|---|---|
-| 1 | CRUD Menu | ERD dan database.sql |
-| 2 | CRUD Paket | Koneksi MySQL dan konfigurasi Express |
-| 3 | CRUD Pelanggan | Dashboard dan EJS partials |
-| 4 | CRUD Pemesanan | Gabung routes, uji aplikasi, koordinasi GitHub |
+```json
+{"sukses":true,"pesan":"Paket berhasil ditambahkan.","insertId":4,"data":{"id":4,"nama_paket":"Paket Tes","harga":"100000.00","kapasitas":10,"tersedia":1}}
+```
 
-## Aturan tim
+Contoh respons galat:
 
-- Branch per modul: `feat/menu`, `feat/paket`, `feat/pelanggan`, `feat/pemesanan`.
-- Pesan commit memakai Conventional Commits, contoh: `feat(menu): add create form`.
-- Semua query SQL memakai `?` (prepared statement). Setelah POST selalu `res.redirect()`.
-- Jangan commit `.env` dan `node_modules/`.
-- File `routes/paketRoutes.js`, `pelangganRoutes.js`, dan `pemesananRoutes.js` masih kerangka sementara. Pemilik modul menggantinya dengan route aslinya.
+```json
+{"sukses":false,"pesan":"Paket tidak ditemukan."}
+```

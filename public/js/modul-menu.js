@@ -8,8 +8,66 @@ document.addEventListener('DOMContentLoaded', () => {
   const pesan = document.getElementById('pesan-menu');
   const kosong = document.getElementById('baris-kosong');
 
+  const modal = document.getElementById('modal-konfirmasi');
+  const modalPesan = document.getElementById('modal-pesan');
+  const modalBatal = document.getElementById('modal-batal');
+  const modalYa = document.getElementById('modal-ya');
+
+  const detail = document.getElementById('modal-detail');
+  const detailIsi = document.getElementById('detail-isi');
+  const detailTutup = document.getElementById('detail-tutup');
+  const toastContainer = document.getElementById('toast-container');
+
   let daftarMenu = [];
   let nomorPermintaan = 0;
+  let idHapus = null;
+
+  function toast(teks, jenis = 'info') {
+    const elemen = document.createElement('div');
+    elemen.className = `toast ${jenis}`;
+    elemen.textContent = teks;
+    toastContainer.appendChild(elemen);
+
+    requestAnimationFrame(() => elemen.classList.add('show'));
+
+    setTimeout(() => {
+      elemen.classList.remove('show');
+      setTimeout(() => elemen.remove(), 300);
+    }, 3000);
+  }
+
+  function bukaModal(elemen) {
+    elemen.classList.add('show');
+    elemen.setAttribute('aria-hidden', 'false');
+  }
+
+  function tutupModal(elemen) {
+    elemen.classList.remove('show');
+    elemen.setAttribute('aria-hidden', 'true');
+  }
+
+  function batalHapus() {
+    idHapus = null;
+    tutupModal(modal);
+  }
+
+  modalBatal.addEventListener('click', batalHapus);
+  detailTutup.addEventListener('click', () => tutupModal(detail));
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) batalHapus();
+  });
+
+  detail.addEventListener('click', (e) => {
+    if (e.target === detail) tutupModal(detail);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      batalHapus();
+      tutupModal(detail);
+    }
+  });
 
   function rupiah(nilai) {
     return new Intl.NumberFormat('id-ID', {
@@ -55,7 +113,6 @@ document.addEventListener('DOMContentLoaded', () => {
           encodeURIComponent(menu.gambar);
         gambar.width = 80;
         gambar.alt = menu.nama_menu;
-
         kolomGambar.appendChild(gambar);
       } else {
         kolomGambar.textContent = '-';
@@ -69,10 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const aksi = tambahKolom(baris, '');
 
-      aksi.appendChild(
-        buatTombol('Detail', 'detail', menu.id)
-      );
-
+      aksi.appendChild(buatTombol('Detail', 'detail', menu.id));
       aksi.appendChild(document.createTextNode(' '));
 
       const edit = document.createElement('a');
@@ -81,12 +135,8 @@ document.addEventListener('DOMContentLoaded', () => {
       aksi.appendChild(edit);
 
       aksi.appendChild(document.createTextNode(' '));
+      aksi.appendChild(buatTombol('Hapus', 'hapus', menu.id));
 
-      aksi.appendChild(
-        buatTombol('Hapus', 'hapus', menu.id)
-      );
-
-      baris.appendChild(aksi);
       tbody.appendChild(baris);
     });
   }
@@ -106,16 +156,11 @@ document.addEventListener('DOMContentLoaded', () => {
     pesan.textContent = 'Memuat data menu...';
 
     try {
-      const response = await fetch(
-        `/api/menu?${params.toString()}`
-      );
-
+      const response = await fetch(`/api/menu?${params.toString()}`);
       const hasil = await response.json();
 
-      if (!response.ok || !hasil.success) {
-        throw new Error(
-          hasil.message || 'Gagal mengambil data menu.'
-        );
+      if (!response.ok || !hasil.sukses) {
+        throw new Error(hasil.pesan || 'Gagal mengambil data menu.');
       }
 
       if (permintaan !== nomorPermintaan) return;
@@ -125,8 +170,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     } catch (error) {
       if (permintaan !== nomorPermintaan) return;
-
       pesan.textContent = error.message;
+      toast(error.message, 'error');
     }
   }
 
@@ -135,9 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
     muatMenu();
   });
 
-  filterKategori.addEventListener('change', () => {
-    muatMenu();
-  });
+  filterKategori.addEventListener('change', muatMenu);
 
   resetFilter.addEventListener('click', () => {
     cariMenu.value = '';
@@ -157,60 +200,89 @@ document.addEventListener('DOMContentLoaded', () => {
         const response = await fetch(`/api/menu/${id}`);
         const hasil = await response.json();
 
-        if (!response.ok || !hasil.success) {
-          throw new Error(
-            hasil.message || 'Menu tidak ditemukan.'
-          );
+        if (!response.ok || !hasil.sukses) {
+          throw new Error(hasil.pesan || 'Menu tidak ditemukan.');
         }
 
         const menu = hasil.data;
+        detailIsi.replaceChildren();
 
-        alert(
-          `Nama Menu: ${menu.nama_menu}\n` +
-          `Kategori: ${menu.kategori}\n` +
-          `Harga: ${rupiah(menu.harga)}\n` +
-          `Stok: ${menu.stok}\n` +
-          `Deskripsi: ${menu.deskripsi || '-'}`
-        );
+        if (menu.gambar) {
+          const gambar = document.createElement('img');
+          gambar.src = '/uploads/menu/' +
+            encodeURIComponent(menu.gambar);
+          gambar.alt = menu.nama_menu;
+          gambar.className = 'detail-img';
+          detailIsi.appendChild(gambar);
+        }
+
+        const daftar = document.createElement('dl');
+        daftar.className = 'detail-list';
+
+        const dataDetail = [
+          ['Nama Menu', menu.nama_menu],
+          ['Kategori', menu.kategori],
+          ['Harga', rupiah(menu.harga)],
+          ['Stok', menu.stok],
+          ['Deskripsi', menu.deskripsi || '-']
+        ];
+
+        dataDetail.forEach(([label, nilai]) => {
+          const dt = document.createElement('dt');
+          const dd = document.createElement('dd');
+
+          dt.textContent = label;
+          dd.textContent = nilai;
+
+          daftar.append(dt, dd);
+        });
+
+        detailIsi.appendChild(daftar);
+        bukaModal(detail);
 
       } catch (error) {
-        pesan.textContent = error.message;
+        toast(error.message, 'error');
       }
     }
 
     if (aksi === 'hapus') {
-      const menu = daftarMenu.find(
-        item => String(item.id) === id
-      );
+      const menu = daftarMenu.find(item => String(item.id) === id);
+      idHapus = id;
 
-      const setuju = confirm(
-        `Yakin ingin menghapus ${menu?.nama_menu || 'menu ini'}?`
-      );
+      modalPesan.textContent =
+        `Yakin ingin menghapus ${menu?.nama_menu || 'menu ini'}?`;
 
-      if (!setuju) return;
+      bukaModal(modal);
+    }
+  });
 
-      tombol.disabled = true;
+  modalYa.addEventListener('click', async () => {
+    if (idHapus === null) return;
 
-      try {
-        const response = await fetch(`/api/menu/${id}`, {
-          method: 'DELETE'
-        });
+    const id = idHapus;
+    modalYa.disabled = true;
 
-        const hasil = await response.json();
+    try {
+      const response = await fetch(`/api/menu/${id}`, {
+        method: 'DELETE'
+      });
 
-        if (!response.ok || !hasil.success) {
-          throw new Error(
-            hasil.message || 'Gagal menghapus menu.'
-          );
-        }
+      const hasil = await response.json();
 
-        await muatMenu();
-        pesan.textContent = hasil.message;
-
-      } catch (error) {
-        pesan.textContent = error.message;
-        tombol.disabled = false;
+      if (!response.ok || !hasil.sukses) {
+        throw new Error(hasil.pesan || 'Gagal menghapus menu.');
       }
+
+      batalHapus();
+      await muatMenu();
+      toast(hasil.pesan, 'success');
+
+    } catch (error) {
+      batalHapus();
+      toast(error.message, 'error');
+
+    } finally {
+      modalYa.disabled = false;
     }
   });
 
@@ -218,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   muatMenu().then(() => {
     if (flash && flash.dataset.pesan) {
-      pesan.textContent = flash.dataset.pesan;
+      toast(flash.dataset.pesan, 'success');
     }
   });
 });

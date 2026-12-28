@@ -61,8 +61,8 @@ async function getAll(req, res, next) {
     const menus = await menuModel.getAll({ kategori, q });
 
     return res.status(200).json({
-      success: true,
-      message: 'Data menu berhasil ditampilkan.',
+      sukses: true,
+      pesan: 'Data menu berhasil ditampilkan.',
       data: menus
     });
   } catch (err) {
@@ -76,13 +76,13 @@ async function getById(req, res, next) {
 
     if (!menu) {
       return res.status(404).json({
-        success: false,
-        message: 'Menu tidak ditemukan.'
+        sukses: false,
+        pesan: 'Menu tidak ditemukan.'
       });
     }
 
     return res.status(200).json({
-      success: true,
+      sukses: true,
       data: menu
     });
   } catch (err) {
@@ -98,8 +98,8 @@ async function create(req, res, next) {
       if (req.file) hapusGambar(req.file.filename);
 
       return res.status(400).json({
-        success: false,
-        message: 'Validasi gagal.',
+        sukses: false,
+        pesan: 'Validasi gagal.',
         errors
       });
     }
@@ -109,8 +109,8 @@ async function create(req, res, next) {
     await menuModel.create(data);
 
     return res.status(201).json({
-      success: true,
-      message: 'Menu berhasil ditambahkan.'
+      sukses: true,
+      pesan: 'Menu berhasil ditambahkan.'
     });
   } catch (err) {
     if (req.file) hapusGambar(req.file.filename);
@@ -126,8 +126,8 @@ async function update(req, res, next) {
       if (req.file) hapusGambar(req.file.filename);
 
       return res.status(404).json({
-        success: false,
-        message: 'Menu tidak ditemukan.'
+        sukses: false,
+        pesan: 'Menu tidak ditemukan.'
       });
     }
 
@@ -137,8 +137,8 @@ async function update(req, res, next) {
       if (req.file) hapusGambar(req.file.filename);
 
       return res.status(400).json({
-        success: false,
-        message: 'Validasi gagal.',
+        sukses: false,
+        pesan: 'Validasi gagal.',
         errors
       });
     }
@@ -152,8 +152,8 @@ async function update(req, res, next) {
     }
 
     return res.status(200).json({
-      success: true,
-      message: 'Menu berhasil diperbarui.'
+      sukses: true,
+      pesan: 'Menu berhasil diperbarui.'
     });
   } catch (err) {
     if (req.file) hapusGambar(req.file.filename);
@@ -167,8 +167,8 @@ async function remove(req, res, next) {
 
     if (!menu) {
       return res.status(404).json({
-        success: false,
-        message: 'Menu tidak ditemukan.'
+        sukses: false,
+        pesan: 'Menu tidak ditemukan.'
       });
     }
 
@@ -179,8 +179,8 @@ async function remove(req, res, next) {
     }
 
     return res.status(200).json({
-      success: true,
-      message: 'Menu berhasil dihapus.'
+      sukses: true,
+      pesan: 'Menu berhasil dihapus.'
     });
   } catch (err) {
     if (
@@ -188,8 +188,8 @@ async function remove(req, res, next) {
       err.errno === 1451
     ) {
       return res.status(409).json({
-        success: false,
-        message: 'Menu tidak bisa dihapus karena masih dipakai oleh paket.'
+        sukses: false,
+        pesan: 'Menu tidak bisa dihapus karena masih dipakai oleh paket.'
       });
     }
 

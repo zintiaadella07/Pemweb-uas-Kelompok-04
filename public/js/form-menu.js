@@ -8,8 +8,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const preview = document.getElementById('preview-gambar');
   const previewHarga = document.getElementById('preview-harga');
   const tombol = form.querySelector('button[type="submit"]');
+  const toastContainer = document.getElementById('toast-container');
 
   let previewUrl = null;
+
+  function tampilkanToast(teks, jenis = 'success') {
+    if (!toastContainer) return;
+
+    const toast = document.createElement('div');
+    toast.className = `toast ${jenis}`;
+    toast.textContent = teks;
+
+    toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+      toast.remove();
+    }, 3000);
+  }
 
   function tampilkanHarga() {
     previewHarga.textContent = harga.value
@@ -25,12 +40,16 @@ document.addEventListener('DOMContentLoaded', () => {
   tampilkanHarga();
 
   gambar.addEventListener('change', () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
 
     const file = gambar.files[0];
 
     if (!file) {
       preview.hidden = true;
+      preview.removeAttribute('src');
       return;
     }
 
@@ -42,8 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    const mode = form.dataset.mode;
-    const isEdit = mode === 'edit';
+    const isEdit = form.dataset.mode === 'edit';
 
     const url = isEdit
       ? `/api/menu/${form.dataset.id}`
@@ -63,24 +81,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const hasil = await response.json();
 
-      if (!response.ok || !hasil.success) {
-        const detail = hasil.errors
+      if (!response.ok || !hasil.sukses) {
+        const detail = Array.isArray(hasil.errors)
           ? hasil.errors.join(' ')
           : '';
 
         throw new Error(
-          detail || hasil.message || 'Gagal menyimpan menu.'
+          detail || hasil.pesan || 'Gagal menyimpan menu.'
         );
       }
 
-      pesan.textContent = hasil.message;
+      const pesanSukses = hasil.pesan ||
+        'Menu berhasil disimpan.';
 
-      const status = isEdit ? 'ubah' : 'tambah';
+      pesan.textContent = pesanSukses;
+      tampilkanToast(pesanSukses, 'success');
 
-      window.location.href = `/menu?status=${status}`;
+      if (!isEdit) {
+        form.reset();
+
+        if (previewUrl) {
+          URL.revokeObjectURL(previewUrl);
+          previewUrl = null;
+        }
+
+        preview.hidden = true;
+        preview.removeAttribute('src');
+        tampilkanHarga();
+      }
 
     } catch (error) {
       pesan.textContent = error.message;
+      tampilkanToast(error.message, 'error');
+
+    } finally {
       tombol.disabled = false;
     }
   });

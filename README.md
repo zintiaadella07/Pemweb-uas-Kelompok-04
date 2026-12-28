@@ -54,3 +54,24 @@ Berkas bersama: `public/css/ui-kit.css` (gaya modal, toast, validasi) dan `views
 - Semua perubahan masuk ke `development` lewat Pull Request, tidak langsung ke `main`.
 - Pesan commit memakai Conventional Commits, contoh: `feat(menu): add custom delete modal`.
 - Jangan commit `.env` dan `node_modules/`.
+## 4. Dokumentasi API Menu (Milestone 2)
+
+Modul Menu menggunakan REST API dengan format respons JSON
+`sukses` dan `pesan`.
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | /api/menu | Mengambil seluruh data menu |
+| GET | /api/menu/:id | Mengambil detail menu |
+| POST | /api/menu | Menambahkan menu |
+| PUT | /api/menu/:id | Memperbarui menu |
+| DELETE | /api/menu/:id | Menghapus menu |
+
+### Fitur Interaktif
+
+- Tambah dan edit menu menggunakan Fetch API tanpa reload halaman.
+- Modal konfirmasi penghapusan menu.
+- Modal detail menu.
+- Notifikasi toast untuk respons berhasil dan gagal.
+- Preview gambar dan harga menu.
+- Penggunaan format respons JSON `sukses` dan `pesan`.

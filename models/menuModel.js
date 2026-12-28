@@ -26,14 +26,15 @@ async function getById(id) {
     'SELECT * FROM menu WHERE id = ?',
     [id]
   );
+
   return rows[0] || null;
 }
 
 async function create(data) {
   const [result] = await pool.execute(
     `INSERT INTO menu
-    (nama_menu, kategori, harga, deskripsi, stok, gambar)
-    VALUES (?, ?, ?, ?, ?, ?)`,
+      (nama_menu, kategori, harga, deskripsi, stok, gambar)
+     VALUES (?, ?, ?, ?, ?, ?)`,
     [
       data.nama_menu,
       data.kategori,
@@ -56,7 +57,7 @@ async function update(id, data) {
       deskripsi = ?,
       stok = ?,
       gambar = ?
-    WHERE id = ?`,
+     WHERE id = ?`,
     [
       data.nama_menu,
       data.kategori,

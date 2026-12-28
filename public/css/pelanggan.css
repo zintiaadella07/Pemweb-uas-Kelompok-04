@@ -10,3 +10,19 @@
 #status-daftar.loading::before { content: "⏳ "; }
 .wilayah-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
 .wilayah-box select { width: 100%; padding: 8px; margin-bottom: 8px; font: inherit; }
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 2px solid #ccc;
+  border-top-color: #333;
+  border-radius: 50%;
+  animation: putar 0.8s linear infinite;
+}
+
+@keyframes putar {
+  to { transform: rotate(360deg); }
+}

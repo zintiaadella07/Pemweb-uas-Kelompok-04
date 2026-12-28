@@ -76,7 +76,6 @@ Modul Menu menggunakan REST API dengan format respons JSON
 - Notifikasi toast untuk respons berhasil dan gagal.
 - Preview gambar dan harga menu.
 - Penggunaan format respons JSON `sukses` dan `pesan`.
-=======
 
 ---
 
@@ -149,7 +148,7 @@ Contoh respons sukses (POST):
 Contoh respons galat:
 
 ```json
-{"sukses":false,"pesan":"Pemesanan tidak ditemukan."} 
+{"sukses":false,"pesan":"Pemesanan tidak ditemukan."}
 ```
 
 ## Kontrak API Paket (Adelia Surya Putri, 42530038)
@@ -179,4 +178,3 @@ Contoh respons galat:
 ```json
 {"sukses":false,"pesan":"Paket tidak ditemukan."}
 ```
->>>>>>> origin/development

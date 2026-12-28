@@ -21,6 +21,7 @@ app.use('/api/menu', require('./routes/menuApiRoutes'));
 app.use('/paket', require('./routes/paketRoutes'));
 app.use('/pelanggan', require('./routes/pelangganRoutes'));
 app.use('/api/pelanggan', require('./routes/api/pelangganApi'));
+app.use('/api/pemesanan', require('./routes/api/pemesananApi'));
 app.use('/', require('./routes/pemesananRoutes'));
 
 app.use((req, res) => {

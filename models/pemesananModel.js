@@ -155,6 +155,11 @@ async function update(id, data) {
   return result.affectedRows;
 }
 
+// Menyimpan nama file bukti pembayaran.
+async function updateBukti(id, namaFile) {
+  await pool.execute('UPDATE pemesanan SET bukti_pembayaran = ? WHERE id = ?', [namaFile, id]);
+}
+
 // Menghapus pemesanan.
 async function remove(id) {
   const [result] = await pool.execute(
@@ -172,5 +177,6 @@ module.exports = {
   getIsiPaket,
   create,
   update,
+  updateBukti,
   remove
 };

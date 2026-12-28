@@ -1,92 +1,64 @@
-
 <%- include('../partials/header') %>
 <%- include('../partials/navbar') %>
 
 <main class="container">
   <h1>Tambah Menu</h1>
 
-  <% if (errors.length > 0) { %>
-    <ul>
-      <% errors.forEach(function (e) { %>
-        <li><%= e %></li>
-      <% }) %>
-    </ul>
-  <% } %>
+  <form id="form-menu" data-mode="tambah"
+        action="/menu/tambah" method="POST"
+        enctype="multipart/form-data">
 
-  <form action="/menu/tambah" method="POST" enctype="multipart/form-data">
-
-    <div>
+    <p>
       <label for="nama_menu">Nama Menu</label>
-      <input
-        type="text"
-        id="nama_menu"
-        name="nama_menu"
-        value="<%= menu.nama_menu || '' %>"
-        required
-      >
-    </div>
+      <input type="text" id="nama_menu"
+             name="nama_menu" required maxlength="100">
+    </p>
 
-    <div>
+    <p>
       <label for="kategori">Kategori</label>
       <select id="kategori" name="kategori" required>
         <% kategoriList.forEach(function (kategori) { %>
-          <option
-            value="<%= kategori %>"
-            <%= menu.kategori === kategori ? 'selected' : '' %>
-          >
+          <option value="<%= kategori %>">
             <%= kategori %>
           </option>
         <% }) %>
       </select>
-    </div>
+    </p>
 
-    <div>
+    <p>
       <label for="harga">Harga (Rp)</label>
-      <input
-        type="number"
-        id="harga"
-        name="harga"
-        min="1"
-        value="<%= menu.harga || '' %>"
-        required
-      >
-    </div>
+      <input type="number" id="harga" name="harga"
+             min="1" required>
+      <small id="preview-harga"></small>
+    </p>
 
-    <div>
+    <p>
       <label for="stok">Stok</label>
-      <input
-        type="number"
-        id="stok"
-        name="stok"
-        min="0"
-        value="<%= menu.stok ?? 0 %>"
-        required
-      >
-    </div>
+      <input type="number" id="stok" name="stok"
+             min="0" step="1" value="0" required>
+    </p>
 
-    <div>
+    <p>
       <label for="deskripsi">Deskripsi</label>
-      <textarea
-        id="deskripsi"
-        name="deskripsi"
-        rows="3"
-      ><%= menu.deskripsi || '' %></textarea>
-    </div>
+      <textarea id="deskripsi" name="deskripsi"
+                rows="3"></textarea>
+    </p>
 
-    <div>
+    <p>
       <label for="gambar">Gambar Menu</label>
-      <input
-        type="file"
-        id="gambar"
-        name="gambar"
-        accept="image/*"
-      >
-    </div>
+      <input type="file" id="gambar" name="gambar"
+             accept=".jpg,.jpeg,.png">
+      <img id="preview-gambar" hidden width="120"
+           alt="Pratinjau gambar">
+    </p>
+
+    <p id="pesan-form" role="status"></p>
 
     <button type="submit">Simpan</button>
     <a href="/menu">Batal</a>
-
   </form>
 </main>
 
+<%- include('../partials/ui-modal') %>
+<script src="/js/form-menu.js"></script>
 <%- include('../partials/footer') %>

@@ -111,7 +111,8 @@ exports.index = async (req, res, next) => {
     const status = STATUS.includes(req.query.status) ? req.query.status : '';
     const q = (req.query.q || '').trim();
     const daftar = await pemesananModel.getAll({ status, q });
-    render(req, res, 'pemesanan/index', { daftar, status, q });
+    const form = { data: { jumlah_paket: 1, status_pembayaran: 'belum bayar' }, errors: [], ...(await dropdowns()) };
+    render(req, res, 'pemesanan/index', { daftar, status, q, ...form });
   } catch (e) { next(e); }
 };
 
@@ -192,3 +193,6 @@ exports.riwayat = async (req, res, next) => {
     render(req, res, 'pemesanan/riwayat', { pelanggan, daftar });
   } catch (e) { next(e); }
 };
+
+// dipakai ulang oleh controller API
+Object.assign(exports, { validate, buildData, lookup, toInputDate, STATUS });

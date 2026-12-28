@@ -2,7 +2,8 @@
 const pool = require('../config/db');
 
 // Menampilkan semua pelanggan
-async function getAll() {
+async function getAll(q = '') {
+  const kata = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
   const [rows] = await pool.execute(`
     SELECT
       id AS id_pelanggan,
@@ -11,8 +12,9 @@ async function getAll() {
       email,
       alamat
     FROM pelanggan
+    WHERE nama LIKE ? OR no_hp LIKE ? OR email LIKE ? OR alamat LIKE ?
     ORDER BY id DESC
-  `);
+  `, [kata, kata, kata, kata]);
 
   return rows;
 }

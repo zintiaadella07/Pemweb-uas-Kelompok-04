@@ -1,14 +1,6 @@
+const router = require('express').Router();
 
-const express = require('express');
-const router = express.Router();
-
-const pelangganController = require('../controllers/pelangganController');
-
-router.get('/', pelangganController.index);
-router.get('/tambah', pelangganController.tambahForm);
-router.post('/tambah', pelangganController.store);
-router.get('/:id/edit', pelangganController.editForm);
-router.post('/:id/edit', pelangganController.update);
-router.post('/:id/hapus', pelangganController.destroy);
+router.get('/', (req, res) => res.render('pelanggan/index', { title: 'Pelanggan' }));
+router.get('/tambah', (req, res) => res.redirect('/pelanggan'));
 
 module.exports = router;

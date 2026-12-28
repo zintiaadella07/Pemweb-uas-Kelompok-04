@@ -60,6 +60,10 @@ router.post('/', uploadGambarPaket, aman(async (req, res) => {
   kirim(res, 201, 'Paket berhasil ditambahkan.', { insertId: hasil.insertId, data: await cari(hasil.insertId) });
 }));
 
+router.post('/', uploadGambarPaket, aman(async (req, res) => {
+  if (req.uploadError) return kirim(res, 400, req.uploadError);
+  const { data, galat } = validasi(req.body);
+
 router.put('/:id', uploadGambarPaket, aman(async (req, res) => {
   const lama = await cari(req.params.id);
   if (!lama) return kirim(res, 404, 'Paket tidak ditemukan.');
@@ -71,6 +75,10 @@ router.put('/:id', uploadGambarPaket, aman(async (req, res) => {
   );
   kirim(res, 200, 'Paket berhasil diperbarui.', { data: await cari(lama.id) });
 }));
+
+router.put('/:id', uploadGambarPaket, aman(async (req, res) => {
+  if (req.uploadError) return kirim(res, 400, req.uploadError);
+  const lama = await cari(req.params.id);
 
 router.delete('/:id', aman(async (req, res) => {
   try {

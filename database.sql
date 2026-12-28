@@ -57,6 +57,11 @@ CREATE TABLE pemesanan (
   tanggal_pemesanan DATE NOT NULL,
   tanggal_pengiriman DATE NOT NULL,
   total_harga DECIMAL(12,2) NOT NULL DEFAULT 0,
+  metode_pembayaran ENUM('transfer','tunai','e-wallet') NULL,
+  tanggal_pembayaran DATE NULL,
+  jumlah_bayar DECIMAL(12,2) NOT NULL DEFAULT 0,
+  status_pembayaran ENUM('belum bayar','lunas') NOT NULL DEFAULT 'belum bayar',
+  bukti_pembayaran VARCHAR(255) NULL,
   status ENUM('diproses','dikirim','selesai','batal') NOT NULL DEFAULT 'diproses',
   FOREIGN KEY (pelanggan_id) REFERENCES pelanggan(id) ON DELETE RESTRICT,
   FOREIGN KEY (paket_id) REFERENCES paket(id) ON DELETE RESTRICT

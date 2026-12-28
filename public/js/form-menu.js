@@ -11,6 +11,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const toastContainer = document.getElementById('toast-container');
 
   let previewUrl = null;
+  const BATAS_GAMBAR = 2 * 1024 * 1024;
+
+  const ATURAN = {
+    nama_menu: {
+      re: /^[\p{L}\p{N}][\p{L}\p{N}\s.,'&()\/-]{0,99}$/u,
+      pesan: 'Nama menu harus 1-100 karakter.'
+    },
+    kategori: {
+      re: /^(Makanan|Minuman)$/,
+      pesan: 'Pilih kategori Makanan atau Minuman.'
+    },
+    harga: {
+      re: /^[1-9]\d{0,7}$/,
+      pesan: 'Harga harus berupa angka bulat lebih dari 0.'
+    },
+    stok: {
+      re: /^(0|[1-9]\d{0,5})$/,
+      pesan: 'Stok harus berupa bilangan bulat 0 atau lebih.'
+    },
+    deskripsi: {
+      re: /^[^<>]{0,500}$/,
+      pesan: 'Deskripsi maksimal 500 karakter tanpa tanda < atau >.'
+    }
+  };
 
   function tampilkanToast(teks, jenis = 'success') {
     if (!toastContainer) return;
@@ -20,11 +44,48 @@ document.addEventListener('DOMContentLoaded', () => {
     toast.textContent = teks;
 
     toastContainer.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
 
     setTimeout(() => {
-      toast.remove();
-    }, 3000);
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }, 3500);
   }
+
+  function validasiField(input) {
+    if (input.type === 'file') {
+      const file = input.files[0];
+
+      if (!file) return '';
+
+      if (!/\.(jpe?g|png)$/i.test(file.name)) {
+        return 'Gambar harus berformat JPG, JPEG, atau PNG.';
+      }
+
+      if (file.size > BATAS_GAMBAR) {
+        return 'Ukuran gambar maksimal 2 MB.';
+      }
+
+      return '';
+    }
+
+    const aturan = ATURAN[input.name];
+    if (!aturan) return '';
+
+    const nilai = input.value.trim();
+
+    if (!nilai && input.name === 'deskripsi') return '';
+    if (!nilai) return `${input.name} wajib diisi.`;
+
+    return aturan.re.test(nilai) ? '' : aturan.pesan;
+  }
+
+  form.addEventListener('input', (event) => {
+    if (!event.target.name) return;
+
+    const error = validasiField(event.target);
+    event.target.classList.toggle('is-invalid', !!error);
+  });
 
   function tampilkanHarga() {
     previewHarga.textContent = harga.value
@@ -47,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const file = gambar.files[0];
 
-    if (!file) {
+    if (!file || validasiField(gambar)) {
       preview.hidden = true;
       preview.removeAttribute('src');
       return;
@@ -60,6 +121,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+
+    const fields = form.querySelectorAll('[name]');
+
+    for (const field of fields) {
+      const error = validasiField(field);
+
+      if (error) {
+        pesan.textContent = error;
+        tampilkanToast(error, 'error');
+        field.focus();
+        return;
+      }
+    }
 
     const isEdit = form.dataset.mode === 'edit';
 
@@ -119,3 +193,4 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+EOF

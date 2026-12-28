@@ -99,3 +99,32 @@ Contoh respons galat:
 ## Pengujian API
 
 Jalankan `npm run dev`, lalu uji dengan Thunder Client atau Postman, contoh: `GET http://localhost:3000/api/pelanggan`
+
+## Kontrak API Pemesanan (Refi Wula Dari, 42530021)
+
+| Method | Endpoint | Fungsi | Status |
+|---|---|---|---|
+| GET | `/api/pemesanan?q=&status=` | Daftar, pencarian, filter | 200, 500 |
+| GET | `/api/pemesanan/:id` | Detail beserta isi paket | 200, 404, 500 |
+| POST | `/api/pemesanan` | Tambah | 201, 400, 500 |
+| PUT | `/api/pemesanan/:id` | Ubah | 200, 400, 404, 500 |
+| DELETE | `/api/pemesanan/:id` | Hapus | 200, 404, 500 |
+| POST | `/api/pemesanan/:id/bukti` | Upload bukti (multipart, field `bukti_pembayaran`) | 200, 400, 404, 500 |
+
+Total harga dihitung di server. Contoh body POST dan PUT:
+
+```json
+{"id_pelanggan":"1","id_paket":"1","tanggal_acara":"2027-01-10","jumlah_paket":"2","status_pembayaran":"lunas","metode_pembayaran":"transfer"}
+```
+
+Contoh respons sukses (POST):
+
+```json
+{"sukses":true,"pesan":"Pemesanan berhasil ditambahkan","data":{"id_pemesanan":6,"nama_pelanggan":"Ni Made Ayu","nama_paket":"Paket Hemat","jumlah_paket":2,"total_harga":"500000.00","status_pembayaran":"lunas"}}
+```
+
+Contoh respons galat:
+
+```json
+{"sukses":false,"pesan":"Pemesanan tidak ditemukan."}
+```

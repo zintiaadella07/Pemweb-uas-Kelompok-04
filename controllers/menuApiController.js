@@ -1,3 +1,4 @@
+
 const menuModel = require('../models/menuModel');
 const { hapusGambar } = require('../middleware/upload');
 
@@ -83,6 +84,7 @@ async function getById(req, res, next) {
 
     return res.status(200).json({
       sukses: true,
+      pesan: 'Detail menu berhasil ditampilkan.',
       data: menu
     });
   } catch (err) {

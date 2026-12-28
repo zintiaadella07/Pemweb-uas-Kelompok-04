@@ -1,3 +1,4 @@
+
 require('dotenv').config();
 const path = require('path');
 const express = require('express');
@@ -10,11 +11,10 @@ app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json()); // BARU
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use('/api/paket', require('./routes/apiPaketRoutes')); // BARU
+app.use('/api/paket', require('./routes/apiPaketRoutes'));
 app.use('/', require('./routes/indexRoutes'));
 app.use('/menu', require('./routes/menuRoutes'));
 app.use('/api/menu', require('./routes/menuApiRoutes'));
@@ -27,8 +27,8 @@ app.use('/', require('./routes/pemesananRoutes'));
 app.use((req, res) => {
   if (req.path.startsWith('/api/menu')) {
     return res.status(404).json({
-      success: false,
-      message: 'Endpoint tidak ditemukan.'
+      sukses: false,
+      pesan: 'Endpoint tidak ditemukan.'
     });
   }
 
@@ -52,8 +52,8 @@ app.use((err, req, res, next) => {
     const status = err.type === 'entity.parse.failed' ? 400 : 500;
 
     return res.status(status).json({
-      success: false,
-      message: status === 400
+      sukses: false,
+      pesan: status === 400
         ? 'Format JSON tidak valid.'
         : 'Terjadi kesalahan pada server.'
     });

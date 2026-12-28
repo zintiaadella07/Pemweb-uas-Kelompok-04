@@ -1,9 +1,9 @@
 # Aplikasi Pemesanan Paket Katering
 
-UAS Pemrograman Web - Milestone 1: Modernisasi Frontend Interaktif (ES6+ & DOM).
-Pengembangan dari proyek UTS: Express, EJS (SSR), MySQL, arsitektur MVC.
+UAS Pemrograman Web - Milestone 2: REST API, Fetch API (tanpa reload), dan Public REST API.
+Pengembangan dari proyek UTS dan Milestone 1: Express, EJS, MySQL, arsitektur MVC, Vanilla JavaScript.
 
-Repositori: https://github.com/zintiaadella07/pemweb-uas-kelompok-04
+Repositori: https://github.com/zintiaadella07/Pemweb-uas-Kelompok-04
 
 ## 1. Identitas Proyek & Tim
 
@@ -29,59 +29,44 @@ Repositori: https://github.com/zintiaadella07/pemweb-uas-kelompok-04
 
 Berkas bersama: `public/css/ui-kit.css` (gaya modal, toast, validasi) dan `views/partials/ui-modal.ejs` (markup modal & toast).
 
-## 3. Panduan Instalasi Lokal
+## 3. Panduan Instalasi & Pengujian Lokal
 
 1. Clone repositori, lalu masuk ke foldernya.
 2. Pasang dependensi: `npm install`
 3. Salin `.env.example` menjadi `.env`, lalu isi `DB_USER` dan `DB_PASSWORD` sesuai MySQL lokal.
 4. Impor database: `mysql -u root -p < database.sql` (tanpa `-p` jika root tidak memakai password).
 5. Jalankan: `npm run dev` (atau `npm start`), lalu buka http://localhost:3000
+6. Uji API dengan Thunder Client atau Postman, contoh: `GET http://localhost:3000/api/pelanggan`
 
-## Struktur proyek
+## 4. Kontrak REST API
 
-- `config/` koneksi MySQL (connection pool)
-- `controllers/` logika tiap modul
-- `models/` query SQL (prepared statement)
-- `routes/` pemetaan URL
-- `views/` tampilan EJS (`partials/` untuk header, navbar, footer, modal)
-- `public/` CSS, JavaScript sisi klien (`public/js/`), dan gambar
-- `docs/` ERD
-- `database.sql` skema tabel dan data sampel
+### 4.1 Menu (Maria Stefania Missa, 42530037)
 
-## Alur kerja Git
+| Method | Endpoint | Fungsi | Status |
+|---|---|---|---|
+| GET | `/api/menu?q=&kategori=` | Daftar, pencarian, filter | 200, 500 |
+| GET | `/api/menu/:id` | Detail | 200, 404, 500 |
+| POST | `/api/menu` | Tambah | 201, 400, 500 |
+| PUT | `/api/menu/:id` | Ubah | 200, 400, 404, 500 |
+| DELETE | `/api/menu/:id` | Hapus | 200, 404, 409, 500 |
 
-- Cabang: `main` (stabil), `development` (integrasi), dan `feature/frontend-[modul]-[nama-anggota]` per anggota.
-- Semua perubahan masuk ke `development` lewat Pull Request, tidak langsung ke `main`.
-- Pesan commit memakai Conventional Commits, contoh: `feat(menu): add custom delete modal`.
-- Jangan commit `.env` dan `node_modules/`.
-HEAD
-## 4. Dokumentasi API Menu (Milestone 2)
+POST dan PUT memakai `multipart/form-data` karena ada gambar. Field: `nama_menu`, `kategori` (Makanan/Minuman), `harga`, `stok`, `deskripsi`, `gambar`.
 
-Modul Menu menggunakan REST API dengan format respons JSON
-`sukses` dan `pesan`.
+Status 409: menu masih dipakai oleh paket.
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | /api/menu | Mengambil seluruh data menu |
-| GET | /api/menu/:id | Mengambil detail menu |
-| POST | /api/menu | Menambahkan menu |
-| PUT | /api/menu/:id | Memperbarui menu |
-| DELETE | /api/menu/:id | Menghapus menu |
+Contoh respons sukses (POST):
 
-### Fitur Interaktif
+```json
+{"sukses":true,"pesan":"Menu berhasil ditambahkan."}
+```
 
-- Tambah dan edit menu menggunakan Fetch API tanpa reload halaman.
-- Modal konfirmasi penghapusan menu.
-- Modal detail menu.
-- Notifikasi toast untuk respons berhasil dan gagal.
-- Preview gambar dan harga menu.
-- Penggunaan format respons JSON `sukses` dan `pesan`.
+Contoh respons galat:
 
----
+```json
+{"sukses":false,"pesan":"Validasi gagal.","errors":["Nama menu wajib diisi."]}
+```
 
-# Milestone 2: REST API & Fetch API
-
-## Kontrak API Pelanggan (Zintia Adella, 42530036)
+### 4.2 Pelanggan (Zintia Adella, 42530036)
 
 | Method | Endpoint | Fungsi | Status |
 |---|---|---|---|
@@ -111,18 +96,7 @@ Contoh respons galat:
 {"sukses":false,"pesan":"Pelanggan tidak ditemukan."}
 ```
 
-## Public REST API Eksternal
-
-- **Nama:** Open-Meteo (gratis, tanpa API key)
-- **URL:** `https://api.open-meteo.com/v1/forecast`
-- **Alasan:** membantu merencanakan pengantaran katering di Denpasar saat hujan.
-- **Cara kerja:** dipanggil langsung dari client (`public/js/cuaca.js`), dengan status loading, pesan galat, dan tombol coba lagi.
-
-## Pengujian API
-
-Jalankan `npm run dev`, lalu uji dengan Thunder Client atau Postman, contoh: `GET http://localhost:3000/api/pelanggan`
-
-## Kontrak API Pemesanan (Refi Wula Dari, 42530021)
+### 4.3 Pemesanan (Refi Wula Dari, 42530021)
 
 | Method | Endpoint | Fungsi | Status |
 |---|---|---|---|
@@ -151,7 +125,7 @@ Contoh respons galat:
 {"sukses":false,"pesan":"Pemesanan tidak ditemukan."}
 ```
 
-## Kontrak API Paket (Adelia Surya Putri, 42530038)
+### 4.4 Paket (Adelia Surya Putri, 42530038)
 
 | Method | Endpoint | Fungsi | Status |
 |---|---|---|---|
@@ -178,3 +152,28 @@ Contoh respons galat:
 ```json
 {"sukses":false,"pesan":"Paket tidak ditemukan."}
 ```
+
+## 5. Public REST API Eksternal
+
+- **Nama:** Open-Meteo (gratis, tanpa API key)
+- **URL:** `https://api.open-meteo.com/v1/forecast`
+- **Alasan:** membantu merencanakan pengantaran katering di Denpasar saat hujan.
+- **Cara kerja:** dipanggil langsung dari client (`public/js/cuaca.js`), dengan status loading, pesan galat, dan tombol coba lagi.
+
+## 6. Struktur Proyek
+
+- `config/` koneksi MySQL (connection pool)
+- `controllers/` logika tiap modul, termasuk REST API
+- `models/` query SQL (prepared statement)
+- `routes/` pemetaan URL
+- `views/` tampilan EJS (`partials/` untuk header, navbar, footer, modal)
+- `public/` CSS, JavaScript sisi klien (`public/js/`), dan gambar
+- `docs/` ERD
+- `database.sql` skema tabel dan data sampel
+
+## 7. Alur Kerja Git
+
+- Cabang: `main` (stabil), `development` (integrasi), dan `feature/api-[modul]-[nama-anggota]` per anggota.
+- Semua perubahan masuk ke `development` lewat Pull Request.
+- Pesan commit memakai Conventional Commits, contoh: `feat(menu): add REST API`.
+- Jangan commit `.env` dan `node_modules/`.

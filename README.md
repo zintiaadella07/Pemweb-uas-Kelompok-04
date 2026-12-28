@@ -57,7 +57,20 @@ Status 409: menu masih dipakai oleh paket.
 Contoh respons sukses (POST):
 
 ```json
-{"sukses":true,"pesan":"Menu berhasil ditambahkan."}
+{
+  "sukses": true,
+  "pesan": "Menu berhasil ditambahkan.",
+  "insertId": 1,
+  "data": {
+    "id": 1,
+    "nama_menu": "Nasi Goreng",
+    "kategori": "Makanan",
+    "harga": 15000,
+    "deskripsi": "Nasi goreng spesial",
+    "stok": 10,
+    "gambar": null
+  }
+}
 ```
 
 Contoh respons galat:
